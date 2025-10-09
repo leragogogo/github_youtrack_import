@@ -19,7 +19,7 @@ export async function importFromGitHub(
             const patch = mapGitHubIssueToYouTrack(gitHubIssue, projectId);
             updateYouTrackIssue(link.ytId, patch);
             cache.updateHash(gitHubIssue.id.toString(), newHash);
-            console.log("Issue was updated")
+            console.log(`Issue ${link.ytId} was updated`)
         }
     } else {
         // No cache, YouTrack lookup by custom field first
@@ -34,7 +34,7 @@ export async function importFromGitHub(
             );
             const patch = mapGitHubIssueToYouTrack(gitHubIssue, projectId);
             await updateYouTrackIssue(existing, patch);
-            console.log("Issue was updated")
+            console.log(`Issue ${existing} was updated`)
 
         }
         else {
@@ -43,10 +43,10 @@ export async function importFromGitHub(
             const created_issue = await createYouTrackIssue(youTrackIssue);
             cache.insertIssueLink({
                 ghId: gitHubIssue.id.toString(),
-                ytId: created_issue.id,
+                ytId: created_issue.id ?? "",
                 lastHash: newHash,
             });
-            console.log("Issue was created")
+            console.log(`Issue ${created_issue.id} was created`)
         }
     }
 }

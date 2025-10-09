@@ -12,7 +12,7 @@ const yt = axios.create({
     },
 });
 
-export async function getProjectId(cache: SQLiteCache) {
+export async function getProjectId(cache: SQLiteCache): Promise<string> {
     // Look project id firstly in the cache
     const cached = cache.getProjectId(config.youTrack.projectShortName);
     if (cached) return cached;
@@ -33,7 +33,8 @@ export async function getProjectId(cache: SQLiteCache) {
     return matchedProject.id;
 }
 
-export async function getCustomFieldByName(name: string) {
+export async function getCustomFieldByName(name: string):
+    Promise<{ id: string; name: string } | null> {
     const response = await yt.get("/admin/customFieldSettings/customFields", {
         params: {
             fields: "id,name",
@@ -45,7 +46,8 @@ export async function getCustomFieldByName(name: string) {
 }
 
 
-export async function createCustomField(name: string) {
+export async function createCustomField(name: string):
+    Promise<{ id: string; name: string }> {
     const response = await yt.post("/admin/customFieldSettings/customFields", {
         name,
         fieldType: { id: "string" },
@@ -53,7 +55,8 @@ export async function createCustomField(name: string) {
     return response.data as { id: string; name: string };
 }
 
-export async function projectHasField(projectId: string, fieldName: string) {
+export async function projectHasField(projectId: string, fieldName: string):
+    Promise<boolean> {
     const res = await yt.get(`/admin/projects/${projectId}/customFields`, {
         params: {
             fields: "field(id,name)",
@@ -64,7 +67,7 @@ export async function projectHasField(projectId: string, fieldName: string) {
     return items.some(item => item.field.name === fieldName);
 }
 
-export async function attachFieldToProject(projectId: string, fieldId: string, name: string): Promise<void> {
+export async function attachFieldToProject(projectId: string, fieldId: string, name: string) {
     await yt.post(`/admin/projects/${projectId}/customFields`, {
         field: {
             name: name,
@@ -81,7 +84,7 @@ export async function attachFieldToProject(projectId: string, fieldId: string, n
  * and attached to the project.
  * If it doesn’t exist, it will be created and attached. 
  */
-export async function ensureGitHubIdField(projectId: string, fieldName: string): Promise<void> {
+export async function ensureGitHubIdField(projectId: string, fieldName: string) {
     // Global existence
     let field = await getCustomFieldByName(fieldName);
     if (field == null) {
@@ -99,7 +102,7 @@ export async function ensureGitHubIdField(projectId: string, fieldName: string):
     console.log(`Custom field '${fieldName}' is ready to use.`);
 }
 
-export async function findIssueByGitHubId(gitHubId: string) {
+export async function findIssueByGitHubId(gitHubId: string): Promise<string | null> {
     const query = `"GitHub Issue ID": ${gitHubId}`
     const response = await yt.get("/issues",
         {
@@ -113,7 +116,7 @@ export async function findIssueByGitHubId(gitHubId: string) {
     return arr[0]?.id || null;
 }
 
-export async function createYouTrackIssue(issue: YouTrackIssue) {
+export async function createYouTrackIssue(issue: YouTrackIssue): Promise<YouTrackIssue> {
     const response = await yt.post("/issues", issue);
     return response.data;
 }
