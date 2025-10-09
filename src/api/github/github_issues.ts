@@ -1,14 +1,13 @@
-import axios from "axios";
-import { config } from "../utils/config";
-import { GitHubIssue } from "../models/github_issue";
+import { config } from "../../utils/config";
+import { GitHubIssue } from "../../models/github_issue";
+import { gh } from "./github_config";
 
-
+// Fetch all GitHub issues since a specific timestamp
 export async function getGitHubIssues(sinceISO: string): Promise<GitHubIssue[]> {
-
     const params = { state: "all", since: sinceISO, per_page: 100 }
 
-    let issues = await axios.get(
-        `https://api.github.com/repos/${config.gitHub.repo}/issues`,
+    let issues = await gh.get(
+        `/issues`,
         {
             headers: {
                 'Content-Type': 'application/json',
@@ -18,7 +17,6 @@ export async function getGitHubIssues(sinceISO: string): Promise<GitHubIssue[]> 
             validateStatus: () => true,
         }
     );
-
 
     return issues.data;
 }

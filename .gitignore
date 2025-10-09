@@ -7,17 +7,5 @@ coverage/
 
 .env
 
-logs/
-*.log
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-pnpm-debug.log*
-
-
-data/
 *.db
-*.sqlite
-*.sqlite3
-*.jsonl
 

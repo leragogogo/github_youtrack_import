@@ -3,6 +3,7 @@ import { YouTrackIssue } from "../models/youtrack_issue";
 import { config } from "../utils/config";
 import { SQLiteCache } from "../storage/sqlite_cache";
 
+// Create a preconfigured Axios instance for YouTrack REST API
 const yt = axios.create({
     baseURL: config.youTrack.baseUrl,
     headers: {
@@ -23,12 +24,13 @@ export async function getProjectId(cache: SQLiteCache) {
         }
     );
     const projects = response.data as { id: string; shortName: string }[]
+
+    // Find project id by short name 
     const matchedProject = projects.find(p => p.shortName === config.youTrack.projectShortName)
     if (!matchedProject) throw new Error(`YouTrack project ${config.youTrack.token} not found`)
 
     cache.setProjectId(config.youTrack.projectShortName, matchedProject.id);
     return matchedProject.id;
-
 }
 
 export async function getCustomFieldByName(name: string) {
@@ -74,6 +76,11 @@ export async function attachFieldToProject(projectId: string, fieldId: string, n
     });
 }
 
+/**
+ * Ensure custom field to hold GitHub Issue id exists,
+ * and attached to the project.
+ * If it doesn’t exist, it will be created and attached. 
+ */
 export async function ensureGitHubIdField(projectId: string, fieldName: string): Promise<void> {
     // Global existence
     let field = await getCustomFieldByName(fieldName);
@@ -109,6 +116,10 @@ export async function findIssueByGitHubId(gitHubId: string) {
 export async function createYouTrackIssue(issue: YouTrackIssue) {
     const response = await yt.post("/issues", issue);
     return response.data;
+}
+
+export async function deleteYouTrackIssue(issueId: string) {
+    await yt.delete(`/issues/${issueId}`)
 }
 
 export async function updateYouTrackIssue(ytId: string, patch: Partial<YouTrackIssue>) {

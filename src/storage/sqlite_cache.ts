@@ -1,11 +1,21 @@
 import Database from "better-sqlite3";
 
+/**
+ * Represents a mapping between a GitHub issue and its corresponding YouTrack issue.
+ * Used to efficiently synchronize and update only changed issues.
+ */
 export type IssueLink = {
     ghId: string;
     ytId: string;
     lastHash: string;
 }
 
+/**
+ * SQLiteCache provides a small local persistence layer for synchronization state.
+ * It stores:
+ *  - Mappings between GitHub issue IDs and YouTrack issue IDs
+ *  - A simple "sync_state" table for last update timestamps and cached project IDs
+ */
 export class SQLiteCache {
     private db: Database.Database;
 
@@ -18,6 +28,7 @@ export class SQLiteCache {
         this.db.close();
     }
 
+    // Create tables if they don't exist
     private ensureSchema() {
         this.db.exec(
             ` CREATE TABLE IF NOT EXISTS issue_links(
@@ -49,8 +60,8 @@ export class SQLiteCache {
         }
     }
 
+    // Insert of update issue link 
     insertIssueLink(issueLink: IssueLink) {
-        /** "Insert of update issue link" */
         this.db.prepare(
             ` INSERT INTO issue_links (gh_id, yt_id, last_hash)
             VALUES (@ghId, @ytId, @lastHash)
@@ -59,6 +70,12 @@ export class SQLiteCache {
             last_hash = EXCLUDED.last_hash
             `
         ).run(issueLink)
+    }
+
+    deleteIssueLink(ghId: string) {
+        this.db.prepare(
+            ` DELETE FROM issue_links WHERE gh_id = ?`
+        ).run(ghId);
     }
 
     updateHash(ghId: string, hash: string) {
@@ -80,8 +97,8 @@ export class SQLiteCache {
         return row ? row.value : null;
     }
 
+    // Insert or update github last update timestamp 
     setGithubLastUpdateAt(timestamp: string) {
-        /* Insert or update github last update timestamp */
         this.db.prepare(
             ` INSERT INTO sync_state (key, value)
             VALUES ('github_last_update_at', ?)
@@ -101,8 +118,8 @@ export class SQLiteCache {
         return row ? row.value : null;
     }
 
+    // Insert or update project id
     setProjectId(projectShortName: string, projectId: string) {
-        /* Insert or update project id */
         this.db.prepare(
             ` INSERT INTO sync_state (key, value)
             VALUES (?, ?)
