@@ -1,6 +1,8 @@
 # Import issues from GitHub to YouTrack
 A Node.js/TypeScript service that synchronizes GitHub issues into YouTrack using GitHub Webhook.
 
+A video demonstration: https://drive.google.com/file/d/1Rl7kOTWwY4mDv2kXW_32dIMVVe1l1qYh/view?usp=sharing
+
 ## Architecture
 - **SQLiteCache** — lightweight local database to map GitHub issue IDs (`gh_id`) to YouTrack issue IDs (`yt_id`), store last sync timestamp, project id and track content hashes.
 - **GitHub webhook listener** — receives `issues` events (opened, edited, closed, reopened, deleted), verifies signature, and applies corresponding actions to YouTrack.
