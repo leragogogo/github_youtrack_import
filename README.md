@@ -74,6 +74,8 @@ I configured this script in package.json.
 ```
 
 ## Limitation
+Although the synchronization works reliably for most scenarios, there are still some edge cases.
+
 1. **GitHub issue deletion during downtime.**
   - If a GitHub issue is deleted while this service is not running, the webhook event won’t be delivered.
   - Since the service only imports existing issues from GitHub, the deletion will not be mirrored to YouTrack automatically.
